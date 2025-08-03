@@ -4,10 +4,14 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import static java.time.format.DateTimeFormatter.ofPattern;
 
 public final class TaskList implements Runnable {
     private static final String QUIT = "quit";
@@ -18,15 +22,15 @@ public final class TaskList implements Runnable {
 
     private long lastId = 0;
 
+    public TaskList(BufferedReader reader, PrintWriter writer) {
+        this.in = reader;
+        this.out = writer;
+    }
+
     public static void startConsole() {
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         PrintWriter out = new PrintWriter(System.out);
         new TaskList(in, out).run();
-    }
-
-    public TaskList(BufferedReader reader, PrintWriter writer) {
-        this.in = reader;
-        this.out = writer;
     }
 
     public void run() {
@@ -66,17 +70,58 @@ public final class TaskList implements Runnable {
             case "help":
                 help();
                 break;
+            case "deadline":
+                setDeadline(commandRest[1]);
+                break;
             default:
                 error(command);
                 break;
         }
     }
 
+    private void setDeadline(String commandLine) {
+        final var commands = commandLine.split(" ", 2);
+        if (commands.length != 2) {
+            out.println("Deadline command requires task ID and date in format YYYY-DD-MM");
+        }
+
+        try {
+            final var taskId = Long.parseLong(commands[0]);
+            final var dateFormatter = ofPattern("yyyy-dd-MM");
+            final var deadLine = LocalDate.parse(commands[1], dateFormatter);
+
+            if (tasks.isEmpty()) {
+                out.println("No projects/tasks found");
+            } else {
+                updateTaskWithDeadLine(taskId, deadLine);
+            }
+        } catch (NumberFormatException e) {
+            out.println("Task ID must be a number");
+        } catch (DateTimeParseException e) {
+            out.println("Invalid deadline format. Deadline must be in format YYYY-DD-MM");
+        } catch (Exception e) {
+            out.println("Unknown error occurred");
+        }
+    }
+
+    public void updateTaskWithDeadLine(long taskId, LocalDate deadLine) {
+        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
+            for (Task task : project.getValue()) {
+                if (task.getId() == taskId) {
+                    task.setDeadline(deadLine);
+                    return;
+                }
+            }
+        }
+        out.println("Could not find a task with an ID " + taskId);
+    }
+
     private void show() {
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             out.println(project.getKey());
             for (Task task : project.getValue()) {
-                out.printf("    [%c] %d: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
+                out.printf("    [%c] %d: %s%s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription(),
+                        (task.getDeadline() != null ? " " + task.getDeadline() : ""));
             }
             out.println();
         }
@@ -136,6 +181,7 @@ public final class TaskList implements Runnable {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <DD-MM-YYYY>");
         out.println();
     }
 

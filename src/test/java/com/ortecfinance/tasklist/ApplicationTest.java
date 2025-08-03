@@ -91,6 +91,25 @@ public final class ApplicationTest {
                 ""
         );
 
+        execute("deadline 1 2025-01-01");
+        execute("deadline 6 2030-01-01");
+
+        execute("show");
+        readLines(
+                "secrets",
+                "    [x] 1: Eat more donuts. 2025-01-01",
+                "    [ ] 2: Destroy all humans.",
+                "",
+                "training",
+                "    [x] 3: Four Elements of Simple Design",
+                "    [ ] 4: SOLID",
+                "    [x] 5: Coupling and Cohesion",
+                "    [x] 6: Primitive Obsession 2030-01-01",
+                "    [ ] 7: Outside-In TDD",
+                "    [ ] 8: Interaction-Driven Design",
+                ""
+        );
+
         execute("quit");
     }
 
