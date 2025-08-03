@@ -1,15 +1,20 @@
 package com.ortecfinance.tasklist;
 
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.*;
+import java.time.LocalDate;
 
 import static java.lang.System.lineSeparator;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public final class ApplicationTest {
+
     public static final String PROMPT = "> ";
+    private static final LocalDate TODAY = LocalDate.now();
     private final PipedOutputStream inStream = new PipedOutputStream();
     private final PrintWriter inWriter = new PrintWriter(inStream, true);
 
@@ -56,10 +61,10 @@ public final class ApplicationTest {
 
         execute("show");
         readLines(
-            "secrets",
-            "    [ ] 1: Eat more donuts.",
-            "    [ ] 2: Destroy all humans.",
-            ""
+                "secrets",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                ""
         );
 
         execute("add project training");
@@ -107,6 +112,19 @@ public final class ApplicationTest {
                 "    [x] 6: Primitive Obsession 2030-01-01",
                 "    [ ] 7: Outside-In TDD",
                 "    [ ] 8: Interaction-Driven Design",
+                ""
+        );
+
+        execute("deadline 1 " + TODAY);
+        execute("deadline 7 " + TODAY);
+
+        execute("today");
+        readLines(
+                "secrets",
+                "    [x] 1: Eat more donuts. " + TODAY,
+                "",
+                "training",
+                "    [ ] 7: Outside-In TDD " + TODAY,
                 ""
         );
 

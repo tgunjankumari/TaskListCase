@@ -118,12 +118,12 @@ public final class TaskList implements Runnable {
     private void setDeadline(String commandLine) {
         final var commands = commandLine.split(" ", 2);
         if (commands.length != 2) {
-            out.println("Deadline command requires task ID and date in format YYYY-DD-MM");
+            out.println("Deadline command requires task ID and date in format YYYY-MM-DD");
         }
 
         try {
             final var taskId = Long.parseLong(commands[0]);
-            final var dateFormatter = ofPattern("yyyy-dd-MM");
+            final var dateFormatter = ofPattern("yyyy-MM-dd");
             final var deadLine = LocalDate.parse(commands[1], dateFormatter);
 
             if (tasks.isEmpty()) {
@@ -134,7 +134,7 @@ public final class TaskList implements Runnable {
         } catch (NumberFormatException e) {
             out.println("Task ID must be a number");
         } catch (DateTimeParseException e) {
-            out.println("Invalid deadline format. Deadline must be in format YYYY-DD-MM");
+            out.println("Invalid deadline format. Deadline must be in format YYYY-MM-DD");
         } catch (Exception e) {
             out.println("Unknown error occurred");
         }
