@@ -14,7 +14,7 @@ public interface TaskService {
 
     Optional<List<TaskDTO>> findTasksDueToday();
 
-    Optional<List<TaskDTO>> findTasksGroupedByDeadlineAndProjectNames();
+    Optional<List<TaskDTO>> findTasksGroupedByDeadline();
 
     void setDeadline(long taskId, LocalDate deadline);
 
