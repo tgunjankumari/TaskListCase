@@ -6,10 +6,8 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static java.time.format.DateTimeFormatter.ofPattern;
 
@@ -76,12 +74,42 @@ public final class TaskList implements Runnable {
             case "today":
                 showTasksDueToday();
                 break;
+            case "view-by-deadline":
+                showTasksByDeadline();
+                break;
             default:
                 error(command);
                 break;
         }
     }
 
+    private void showTasksByDeadline() {
+        final var tasksByDeadline = tasks.values().stream()
+                .flatMap(List::stream)
+                .collect(Collectors.partitioningBy(task -> task.getDeadline() != null));
+
+        tasksByDeadline.get(true).stream()
+                .collect(Collectors.groupingBy(
+                        Task::getDeadline,
+                        TreeMap::new,
+                        Collectors.toList()))
+                .forEach((date, tasksForDate) -> {
+                    out.printf("%s:%n", date);
+                    tasksForDate.forEach(task ->
+                            out.printf("       %d: %s%n",
+                                    task.getId(),
+                                    task.getDescription()));
+                });
+
+        final var noDeadlineTasks = tasksByDeadline.get(false);
+        if (!noDeadlineTasks.isEmpty()) {
+            out.println("No deadline:");
+            noDeadlineTasks.forEach(task ->
+                    out.printf("       %d: %s%n",
+                            task.getId(),
+                            task.getDescription()));
+        }
+    }
 
     private void showTasksDueToday() {
         final var today = LocalDate.now();
@@ -219,6 +247,7 @@ public final class TaskList implements Runnable {
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <DD-MM-YYYY>");
         out.println("  today");
+        out.println("  view-by-deadline");
         out.println();
     }
 
