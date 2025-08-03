@@ -9,4 +9,6 @@ public interface ProjectRepository {
     void save(String name);
 
     Optional<List<ProjectDTO>> findAll();
+
+    ProjectDTO findByName(String name);
 }

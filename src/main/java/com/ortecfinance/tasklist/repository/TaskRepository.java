@@ -10,11 +10,11 @@ public interface TaskRepository {
 
     void save(long projectId, String description);
 
-    void check(int id);
+    void check(long id);
 
     Optional<List<TaskDTO>> findTasksDueToday();
 
-    Optional<List<TaskDTO>> findTasksGroupedByDeadlineAndProjectNames();
+    Optional<List<TaskDTO>> findTasksGroupedByDeadline();
 
     void setDeadline(long id, LocalDate deadline);
 

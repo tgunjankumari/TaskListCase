@@ -1,6 +1,7 @@
 package com.ortecfinance.tasklist.repository;
 
 import com.ortecfinance.tasklist.dto.ProjectDTO;
+import com.ortecfinance.tasklist.exception.EntityNotFoundException;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -24,6 +25,13 @@ public class InMemoryProjectRepositoryImpl implements ProjectRepository {
     @Override
     public Optional<List<ProjectDTO>> findAll() {
         return Optional.of(projectDTOS);
+    }
+
+    @Override
+    public ProjectDTO findByName(String name) {
+        return projectDTOS.stream()
+                .filter(projectDTO -> projectDTO.getName().equals(name))
+                .findFirst().orElseThrow(() -> new EntityNotFoundException("Project", name));
     }
 
 }

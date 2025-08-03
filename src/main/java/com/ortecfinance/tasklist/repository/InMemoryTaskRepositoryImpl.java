@@ -26,7 +26,7 @@ public class InMemoryTaskRepositoryImpl implements TaskRepository {
     }
 
     @Override
-    public void check(int id) {
+    public void check(long id) {
         final var taskDTO = getTask(id);
         taskDTO.setChecked(true);
     }
@@ -42,7 +42,7 @@ public class InMemoryTaskRepositoryImpl implements TaskRepository {
     }
 
     @Override
-    public Optional<List<TaskDTO>> findTasksGroupedByDeadlineAndProjectNames() {
+    public Optional<List<TaskDTO>> findTasksGroupedByDeadline() {
         List<TaskDTO> sortedTaskDTOS = taskDTOS.stream()
                 .sorted(Comparator
                         .comparing(TaskDTO::getDeadline, Comparator.nullsLast(Comparator.naturalOrder()))

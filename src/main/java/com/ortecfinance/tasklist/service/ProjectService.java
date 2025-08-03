@@ -10,4 +10,6 @@ public interface ProjectService {
     void save(String name);
 
     Optional<List<ProjectDTO>> findAll();
+
+    ProjectDTO findByName(String name);
 }
