@@ -84,31 +84,51 @@ public final class TaskList implements Runnable {
     }
 
     private void showTasksByDeadline() {
-        final var tasksByDeadline = tasks.values().stream()
-                .flatMap(List::stream)
-                .collect(Collectors.partitioningBy(task -> task.getDeadline() != null));
+        final var projectsAndTasksByDeadline = tasks.entrySet().stream()
+                .flatMap(entry -> entry.getValue().stream()
+                        .map(task -> new AbstractMap.SimpleEntry<>(entry.getKey(), task)))
+                .collect(Collectors.partitioningBy(entry -> entry.getValue().getDeadline() != null));
 
-        tasksByDeadline.get(true).stream()
+        projectsAndTasksByDeadline.get(true).stream()
                 .collect(Collectors.groupingBy(
-                        Task::getDeadline,
+                        entry -> entry.getValue().getDeadline(),
                         TreeMap::new,
-                        Collectors.toList()))
-                .forEach((date, tasksForDate) -> {
+                        Collectors.groupingBy(
+                                AbstractMap.SimpleEntry::getKey,
+                                TreeMap::new,
+                                Collectors.mapping(
+                                        AbstractMap.SimpleEntry::getValue,
+                                        Collectors.toList()))))
+                .forEach((date, projectTasks) -> {
                     out.printf("%s:%n", date);
-                    tasksForDate.forEach(task ->
-                            out.printf("       %d: %s%n",
-                                    task.getId(),
-                                    task.getDescription()));
+                    projectTasks.forEach((project, allTask) -> {
+                        out.printf("    %s:%n", project);
+                        allTask.forEach(task ->
+                                out.printf("        %d: %s%n",
+                                        task.getId(),
+                                        task.getDescription()));
+                    });
                 });
 
-        final var noDeadlineTasks = tasksByDeadline.get(false);
+        final var noDeadlineTasks = projectsAndTasksByDeadline.get(false);
         if (!noDeadlineTasks.isEmpty()) {
             out.println("No deadline:");
-            noDeadlineTasks.forEach(task ->
-                    out.printf("       %d: %s%n",
-                            task.getId(),
-                            task.getDescription()));
+            noDeadlineTasks.stream()
+                    .collect(Collectors.groupingBy(
+                            AbstractMap.SimpleEntry::getKey,
+                            TreeMap::new,
+                            Collectors.mapping(
+                                    AbstractMap.SimpleEntry::getValue,
+                                    Collectors.toList())))
+                    .forEach((project, allTasks) -> {
+                        out.printf("    %s:%n", project);
+                        allTasks.forEach(task ->
+                                out.printf("        %d: %s%n",
+                                        task.getId(),
+                                        task.getDescription()));
+                    });
         }
+
     }
 
     private void showTasksDueToday() {
@@ -131,16 +151,15 @@ public final class TaskList implements Runnable {
         out.println(project.getKey());
         project.getValue().stream()
                 .filter(task -> isTaskDueToday(task, today))
-                .forEach(this::printTask);
+                .forEach(this::printTaskWithoutDueDate);
         out.println();
     }
 
-    private void printTask(Task task) {
-        out.printf("    [%c] %d: %s %s%n",
+    private void printTaskWithoutDueDate(Task task) {
+        out.printf("    [%c] %d: %s%n",
                 (task.isDone() ? 'x' : ' '),
                 task.getId(),
-                task.getDescription(),
-                task.getDeadline());
+                task.getDescription());
     }
 
     private void setDeadline(String commandLine) {

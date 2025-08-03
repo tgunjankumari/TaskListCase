@@ -121,13 +121,38 @@ public final class ApplicationTest {
         execute("today");
         readLines(
                 "secrets",
-                "    [x] 1: Eat more donuts. " + TODAY,
+                "    [x] 1: Eat more donuts.",
                 "",
                 "training",
-                "    [ ] 7: Outside-In TDD " + TODAY,
+                "    [ ] 7: Outside-In TDD",
                 ""
         );
 
+        execute("deadline 1 2025-01-01");
+        execute("deadline 3 2025-01-01");
+        execute("deadline 6 2030-01-01");
+        execute("deadline 7 2030-01-01");
+        execute("deadline 8 2030-01-01");
+
+        execute("view-by-deadline");
+        readLines(
+                "2025-01-01:",
+                "    secrets:",
+                "        1: Eat more donuts.",
+                "    training:",
+                "        3: Four Elements of Simple Design",
+                "2030-01-01:",
+                "    training:",
+                "        6: Primitive Obsession",
+                "        7: Outside-In TDD",
+                "        8: Interaction-Driven Design",
+                "No deadline:",
+                "    secrets:",
+                "        2: Destroy all humans.",
+                "    training:",
+                "        4: SOLID",
+                "        5: Coupling and Cohesion"
+        );
         execute("quit");
     }
 
