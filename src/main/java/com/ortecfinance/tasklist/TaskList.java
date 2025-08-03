@@ -73,10 +73,46 @@ public final class TaskList implements Runnable {
             case "deadline":
                 setDeadline(commandRest[1]);
                 break;
+            case "today":
+                showTasksDueToday();
+                break;
             default:
                 error(command);
                 break;
         }
+    }
+
+
+    private void showTasksDueToday() {
+        final var today = LocalDate.now();
+        tasks.entrySet().stream()
+                .filter(project -> hasTasksDueToday(project.getValue(), today))
+                .forEach(project -> printProjectDueToday(project, today));
+    }
+
+    private boolean hasTasksDueToday(List<Task> tasks, LocalDate today) {
+        return tasks.stream()
+                .anyMatch(task -> isTaskDueToday(task, today));
+    }
+
+    private boolean isTaskDueToday(Task task, LocalDate today) {
+        return task.getDeadline() != null && today.isEqual(task.getDeadline());
+    }
+
+    private void printProjectDueToday(Map.Entry<String, List<Task>> project, LocalDate today) {
+        out.println(project.getKey());
+        project.getValue().stream()
+                .filter(task -> isTaskDueToday(task, today))
+                .forEach(this::printTask);
+        out.println();
+    }
+
+    private void printTask(Task task) {
+        out.printf("    [%c] %d: %s %s%n",
+                (task.isDone() ? 'x' : ' '),
+                task.getId(),
+                task.getDescription(),
+                task.getDeadline());
     }
 
     private void setDeadline(String commandLine) {
@@ -182,6 +218,7 @@ public final class TaskList implements Runnable {
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <DD-MM-YYYY>");
+        out.println("  today");
         out.println();
     }
 
