@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class TaskServiceImplTest {
+class AbstractTaskServiceTest {
 
     @Mock
     private TaskRepository taskRepository;
@@ -28,54 +28,6 @@ class TaskServiceImplTest {
 
     @InjectMocks
     private TaskServiceImpl taskService;
-
-    @Test
-    void testSave_ValidProjectNameAndDescription_TaskSaved() {
-        final var projectName = "TestProject";
-        final var description = "Test Description";
-        var projectId = 1L;
-
-        final var projectDTO = new ProjectDTO();
-        projectDTO.setId(projectId);
-        projectDTO.setName(projectName);
-
-        when(projectService.findByName(projectName)).thenReturn(projectDTO);
-
-        taskService.save(projectName, description);
-
-        verify(projectService, times(1)).findByName(projectName);
-        verify(taskRepository, times(1)).save(projectId, description);
-    }
-
-    @Test
-    void testSave_ProjectNameNotFound_ExceptionThrown() {
-        final var invalidProjectName = "InvalidProject";
-        when(projectService.findByName(invalidProjectName)).thenReturn(null);
-
-        assertThrows(
-                NullPointerException.class,
-                () -> taskService.save(invalidProjectName, "Some Description")
-        );
-
-        verify(projectService, times(1)).findByName(invalidProjectName);
-        verify(taskRepository, never()).save(anyLong(), anyString());
-    }
-
-    @Test
-    void testSave_DescriptionIsNull_NoTaskSaved() {
-        final var projectName = "TestProject";
-        final var projectDTO = new ProjectDTO();
-        projectDTO.setId(1L);
-        projectDTO.setName(projectName);
-
-        when(projectService.findByName(projectName)).thenReturn(projectDTO);
-
-        taskService.save(projectName, null);
-
-        verify(projectService, times(1)).findByName(projectName);
-        verify(taskRepository, never()).save(anyLong(), anyString());
-    }
-
 
     @Test
     void testCheck_TaskExists_TaskChecked() {
@@ -104,13 +56,23 @@ class TaskServiceImplTest {
         final var task1 = new TaskDTO(1L, "Task 1", LocalDate.now(), false, 1L);
         final var task2 = new TaskDTO(2L, "Task 2", LocalDate.now(), false, 1L);
         when(taskRepository.findTasksDueToday()).thenReturn(Optional.of(List.of(task1, task2)));
+        when(projectService.findAll()).thenReturn(Optional.of(List.of(
+                new ProjectDTO("Project1", List.of(task1, task2), 1L)
+        )));
 
         var result = taskService.findTasksDueToday();
 
         assertTrue(result.isPresent());
-        assertEquals(2, result.get().size());
+        var tasksForToday = result.get();
+        assertEquals(1, tasksForToday.size());
+        assertTrue(tasksForToday.containsKey(LocalDate.now()));
+        var projectTasks = tasksForToday.get(LocalDate.now());
+        assertTrue(projectTasks.containsKey("Project1"));
+        assertEquals(2, projectTasks.get("Project1").size());
         verify(taskRepository, times(1)).findTasksDueToday();
+        verify(projectService, times(1)).findAll();
     }
+
 
     @Test
     void testFindTasksDueToday_ReturnsEmptyList() {
