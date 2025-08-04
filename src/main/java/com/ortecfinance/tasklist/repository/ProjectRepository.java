@@ -6,9 +6,12 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ProjectRepository {
-    void save(String name);
 
     Optional<List<ProjectDTO>> findAll();
 
     ProjectDTO findByName(String name);
+
+    ProjectDTO findById(long id);
+
+    void save(String name);
 }

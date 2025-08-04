@@ -18,11 +18,13 @@ public class InMemoryTaskRepositoryImpl implements TaskRepository {
     private int nextId = 1;
 
     @Override
-    public void save(long projectId, String description) {
+    public TaskDTO save(long projectId, String description) {
         final var taskDTO = new TaskDTO();
         taskDTO.setId(nextId++);
         taskDTO.setDescription(description);
         taskDTO.setProjectId(projectId);
+        taskDTOS.add(taskDTO);
+        return taskDTO;
     }
 
     @Override

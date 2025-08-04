@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface TaskRepository {
 
-    void save(long projectId, String description);
+    TaskDTO save(long projectId, String description);
 
     void check(long id);
 
