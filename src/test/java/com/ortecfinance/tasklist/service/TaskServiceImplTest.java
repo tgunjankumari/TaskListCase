@@ -3,6 +3,7 @@ package com.ortecfinance.tasklist.service;
 import com.ortecfinance.tasklist.dto.ProjectDTO;
 import com.ortecfinance.tasklist.dto.TaskDTO;
 import com.ortecfinance.tasklist.repository.TaskRepository;
+import com.ortecfinance.tasklist.web.service.TaskServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -121,26 +122,6 @@ class TaskServiceImplTest {
         verify(taskRepository, times(1)).findTasksDueToday();
     }
 
-
-    @Test
-    void testFindTasksGroupedByDeadline_ReturnsGroupedTasks() {
-        final var task1 = new TaskDTO(1L, "Task1", LocalDate.of(2025, 8, 10), false, 1L);
-        final var task2 = new TaskDTO(2L, "Task2", LocalDate.of(2025, 8, 10), false, 2L);
-
-        final var project1 = new ProjectDTO("Project1", List.of(task1), 1L);
-        final var project2 = new ProjectDTO("Project2", List.of(task2), 2L);
-
-        when(projectService.findAll()).thenReturn(Optional.of(List.of(project1, project2)));
-        when(taskRepository.findTasksGroupedByDeadline()).thenReturn(Optional.of(List.of(task1, task2)));
-
-        var result = taskService.findTasksGroupedByDeadline();
-
-        assertTrue(result.isPresent());
-        assertEquals(2, result.get().size());
-        verify(projectService, times(1)).findAll();
-        verify(taskRepository, times(1)).findTasksGroupedByDeadline();
-    }
-
     @Test
     void testFindTasksGroupedByDeadline_ReturnsEmpty_WhenNoTasks() {
         when(taskRepository.findTasksGroupedByDeadline()).thenReturn(Optional.empty());
@@ -196,5 +177,49 @@ class TaskServiceImplTest {
         assertDoesNotThrow(() -> taskService.uncheck(nonExistentTaskId));
 
         verify(taskRepository, times(1)).uncheck(nonExistentTaskId);
+    }
+
+    @Test
+    void testFindTasksGroupedByDeadline_ReturnsTasksGroupedByDeadline() {
+        final var task1 = new TaskDTO(1L, "Task1", LocalDate.of(2025, 8, 10), false, 1L);
+        final var task2 = new TaskDTO(2L, "Task2", LocalDate.of(2025, 8, 10), false, 2L);
+        final var task3 = new TaskDTO(3L, "Task3", LocalDate.of(2025, 8, 15), false, 1L);
+
+        final var project1 = new ProjectDTO("Project1", List.of(task1, task3), 1L);
+        final var project2 = new ProjectDTO("Project2", List.of(task2), 2L);
+
+        when(projectService.findAll()).thenReturn(Optional.of(List.of(project1, project2)));
+        when(taskRepository.findTasksGroupedByDeadline()).thenReturn(Optional.of(List.of(task1, task2, task3)));
+
+        var result = taskService.findTasksGroupedByDeadline();
+
+        assertTrue(result.isPresent());
+        assertEquals(2, result.get().size());
+        assertTrue(result.get().containsKey(LocalDate.of(2025, 8, 10)));
+        assertTrue(result.get().containsKey(LocalDate.of(2025, 8, 15)));
+
+        var tasksDeadline10 = result.get().get(LocalDate.of(2025, 8, 10));
+        assertTrue(tasksDeadline10.containsKey("Project1"));
+        assertTrue(tasksDeadline10.containsKey("Project2"));
+        assertEquals(1, tasksDeadline10.get("Project1").size());
+        assertEquals(1, tasksDeadline10.get("Project2").size());
+
+        var tasksDeadline15 = result.get().get(LocalDate.of(2025, 8, 15));
+        assertTrue(tasksDeadline15.containsKey("Project1"));
+        assertEquals(1, tasksDeadline15.get("Project1").size());
+
+        verify(projectService, times(1)).findAll();
+        verify(taskRepository, times(1)).findTasksGroupedByDeadline();
+    }
+
+    @Test
+    void testFindTasksGroupedByDeadline_ReturnsEmpty_WhenNoProjects() {
+        when(taskRepository.findTasksGroupedByDeadline()).thenReturn(Optional.empty());
+
+        var result = taskService.findTasksGroupedByDeadline();
+
+        assertFalse(result.isPresent());
+        verify(projectService, never()).findAll();
+        verify(taskRepository, times(1)).findTasksGroupedByDeadline();
     }
 }
