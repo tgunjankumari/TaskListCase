@@ -21,13 +21,13 @@ public class TaskServiceImpl implements TaskService {
     private final ProjectService projectService;
 
     @Override
-    public void save(String projectName, String description) {
+    public void save(final String projectName, final String description) {
         final var projectId = projectService.findByName(projectName).getId();
         taskRepository.save(projectId, description);
     }
 
     @Override
-    public void check(long taskId) {
+    public void check(final long taskId) {
         taskRepository.check(taskId);
     }
 
@@ -71,12 +71,12 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public void setDeadline(long taskId, LocalDate deadline) {
+    public void setDeadline(final long taskId, final LocalDate deadline) {
         taskRepository.setDeadline(taskId, deadline);
     }
 
     @Override
-    public void uncheck(long taskId) {
+    public void uncheck(final long taskId) {
         taskRepository.uncheck(taskId);
     }
 }

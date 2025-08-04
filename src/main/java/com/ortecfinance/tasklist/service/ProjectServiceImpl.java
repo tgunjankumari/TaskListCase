@@ -15,7 +15,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
 
     @Override
-    public void save(String name) {
+    public void save(final String name) {
         projectRepository.save(name);
     }
 
@@ -25,7 +25,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectDTO findByName(String name) {
+    public ProjectDTO findByName(final String name) {
         return projectRepository.findByName(name);
     }
 }
