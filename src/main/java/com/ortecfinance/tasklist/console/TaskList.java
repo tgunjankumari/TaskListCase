@@ -1,4 +1,4 @@
-package com.ortecfinance.tasklist;
+package com.ortecfinance.tasklist.console;
 
 import java.io.BufferedReader;
 import java.io.IOException;
