@@ -1,9 +1,12 @@
 # Task List
 
-You have been handed over an existing (fictional) codebase of a task list application. This application allows you to create projects, add tasks to those projects, check and uncheck them, and view tasks by project.
-Your job is to add extra features to the application, and to refactor the codebase to make it more maintainable and testable (since the code base is not in the best shape right now).
+You have been handed over an existing (fictional) codebase of a task list application. This application allows you to
+create projects, add tasks to those projects, check and uncheck them, and view tasks by project.
+Your job is to add extra features to the application, and to refactor the codebase to make it more maintainable and
+testable (since the code base is not in the best shape right now).
 
 There are some unit tests present in the codebase, which should give you some understanding on how to application works.
+
 - For each change you make, think about adding tests.
 - Feel free to refactor the code base to make it easier to test.
 - Do not break existing functionality.
@@ -11,25 +14,33 @@ There are some unit tests present in the codebase, which should give you some un
 
 The application is available in multiple programming languages. Pick the language you are most comfortable with.
 
-The assignment can take between 3-8 hours, but you can spend about 2-4 hours on it. It doesn't matter if you don't finish all tasks. If you are short on time focus on the non-optional parts first.
+The assignment can take between 3-8 hours, but you can spend about 2-4 hours on it. It doesn't matter if you don't
+finish all tasks. If you are short on time focus on the non-optional parts first.
 We will discuss the assignment during the interview.
 
 There are 3 ways to submit the solution:
 
-1. Download as zip. Extract the zip to a folder. Create your own public repository (on for example GitHub) and add the files to it. Start making commits. Send the link to the public repository back. This is the preferred way
-2. Download as zip. Extract the zip to a folder. Type `git init` in the folder and start making commits. Zip the folder again and send that back.
-3. Clone the repo. Start making commits. Zip the folder again and send it back. 
+1. Download as zip. Extract the zip to a folder. Create your own public repository (on for example GitHub) and add the
+   files to it. Start making commits. Send the link to the public repository back. This is the preferred way
+2. Download as zip. Extract the zip to a folder. Type `git init` in the folder and start making commits. Zip the folder
+   again and send that back.
+3. Clone the repo. Start making commits. Zip the folder again and send it back.
 
 ## The assignment
 
 ### 1. Adding deadlines to tasks
 
-1. Add a new command `deadline <ID> <date>`. With this command you are able to add a deadline to a task. By default, a task has no deadline.
-    - Example: `deadline 1 25-11-2024`  
-2. _Optional_: Add a new command `today`. This command shows the same data as the `show` command, but it will only contain the tasks (and project it belongs to) that have a deadline for today. Make sure to not print any projects for tasks that don't have a deadline today.
+1. Add a new command `deadline <ID> <date>`. With this command you are able to add a deadline to a task. By default, a
+   task has no deadline.
+    - Example: `deadline 1 25-11-2024`
+2. _Optional_: Add a new command `today`. This command shows the same data as the `show` command, but it will only
+   contain the tasks (and project it belongs to) that have a deadline for today. Make sure to not print any projects for
+   tasks that don't have a deadline today.
 
 ### 2. Deadline view
-1. Add a `view-by-deadline` command. This command will show all tasks grouped by deadline. Make sure the list is ordered chronologically, and the `no deadline` block is at the end. An example output could be:
+
+1. Add a `view-by-deadline` command. This command will show all tasks grouped by deadline. Make sure the list is ordered
+   chronologically, and the `no deadline` block is at the end. An example output could be:
    ```
    11-11-2021:
           1: Eat more donuts.
@@ -54,31 +65,79 @@ There are 3 ways to submit the solution:
           	2: Refactor the codebase
    ```
 
-
 ### 3. Refactor the code base for multiple interfaces
 
-At the moment, all interaction of the program happens via `TaskList.run` and `TaskList.execute`, since this is a command line program. However, in the future, we might want to add a GUI or a REST API that interacts with the same code. 
-- Refactor the codebase to make it easier to add new interfaces in the future. Start with extracting the core logic away from the command line logic.
-- Refactor the core logic further, taking the following criteria into account:
-  - The core logic should be easy to test and have good test coverage
-  - The classes should be small and have a single responsibility
-  - If possible, split up the refactorings in small steps that can be committed separately
+At the moment, all interaction of the program happens via `TaskList.run` and `TaskList.execute`, since this is a command
+line program. However, in the future, we might want to add a GUI or a REST API that interacts with the same code.
 
-### 4. Create REST APIs for the application 
-Currently the application is only controllable via the console. Now that the core logic is extracted, we also want interaction via REST APIs.
+- Refactor the codebase to make it easier to add new interfaces in the future. Start with extracting the core logic away
+  from the command line logic.
+- Refactor the core logic further, taking the following criteria into account:
+    - The core logic should be easy to test and have good test coverage
+    - The classes should be small and have a single responsibility
+    - If possible, split up the refactorings in small steps that can be committed separately
+
+### 4. Create REST APIs for the application
+
+Currently the application is only controllable via the console. Now that the core logic is extracted, we also want
+interaction via REST APIs.
 It's okay to keep storing the tasks in memory such as is happening now (instead of a database).
 
-In the file `TaskListApplication` there is some logic to either start the console application or the web application. You could use the provided IDE run configurations to run either application, or modify this code manually to run either the one or the other.
+In the file `TaskListApplication` there is some logic to either start the console application or the web application.
+You could use the provided IDE run configurations to run either application, or modify this code manually to run either
+the one or the other.
 
-Note that the console application should also keep fully working. In theory you should be able to run both the console application and the REST APIs at the same time.
+Note that the console application should also keep fully working. In theory you should be able to run both the console
+application and the REST APIs at the same time.
 
 You should create at least the following REST endpoints:
+
 - `POST /projects`: Create a new project
 - `GET /projects`: Returns all projects and underlying tasks
 
 _Optional_:
+
 - `POST /projects/{project_id}/tasks`: Create a new task for a project
 - `PUT /projects/{project_id}/tasks/{task_id}?deadline`: Update the deadline for a task
 - `GET /projects/view_by_deadline`: Get all tasks grouped by deadline (or also by project if you did the optional part)
 
+### How to run the REST controllers to verify
 
+- Start the application with "Start WebApp"
+- Open the terminal
+- Execute the following commands in the order to obtained the listed result:
+    - Command 1: curl "http://localhost:8080/projects"
+    - Command 2: curl -X POST http://localhost:8080/projects \ -H "Content-Type: text/plain" \ -d "My First Project"
+    - Command 3: curl "http://localhost:8080/projects"
+    - Command 4: curl -X POST http://localhost:8080/tasks/1/task \ -H "Content-Type: text/plain" \ -d "Finish report"
+    - Command 5: curl "http://localhost:8080/projects"
+    - Command 6: curl -X PUT "http://localhost:8080/tasks/1?deadline=2025-08-04"
+    - Command 7: curl "http://localhost:8080/projects"
+    - Command 8: curl -X POST http://localhost:8080/tasks/1/task \ -H "Content-Type: text/plain" \ -d "Start report"
+    - Command 9: curl "http://localhost:8080/projects"
+    - Command 10: curl -X PUT "http://localhost:8080/tasks/2?deadline=2020-01-01"
+    - Command 11: curl "http://localhost:8080/projects"
+    - Command 12: curl -X GET http://localhost:8080/tasks/view_by_deadline
+
+    - Result 1: []
+    - Result 2:
+    - Result 3: [{"name":"My First Project","tasks":[],"id":1}]
+    - Result 4:
+    - Result 5: [{"name":"My First Project","
+      tasks":[{"id":1,"description":"Finish report","deadline":null,"checked":false,"projectId":1}],"id":1}]
+    - Result 6:
+    - Result 7: [{"name":"My First Project","
+      tasks":[{"id":1,"description":"Finish report","deadline":"2025-08-04","checked":false,"projectId":1}],"id":
+      1}Result 6:]
+    - Result 8:
+    - Result 9:[{"name":"My First Project","
+      tasks":[{"id":1,"description":"Finish report","deadline":"2025-08-04","checked":false,"projectId":1},{"id":2,"description":"Start report","deadline":null,"checked":false,"projectId":1}],"
+      id":1}]
+    - Result 10:
+    - Result 11: [{"name":"My First Project","
+      tasks":[{"id":1,"description":"Finish report","deadline":"2025-08-04","checked":false,"projectId":1},{"id":2,"description":"Start report","deadline":"2020-01-01","checked":false,"projectId":1}],"
+      id":1}]
+    - Result 12: {"2020-01-01":{"My First
+      Project":[{"id":2,"description":"Start report","deadline":"2020-01-01","checked":false,"projectId":1}]},"
+      2025-08-04":{"My First
+      Project":[{"id":1,"description":"Finish report","deadline":"2025-08-04","checked":false,"projectId":1}]}}
