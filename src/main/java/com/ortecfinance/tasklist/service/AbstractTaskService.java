@@ -4,27 +4,18 @@ import com.ortecfinance.tasklist.dto.ProjectDTO;
 import com.ortecfinance.tasklist.dto.TaskDTO;
 import com.ortecfinance.tasklist.repository.TaskRepository;
 import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-@Service
 @AllArgsConstructor
-public class TaskServiceImpl implements TaskService {
+public abstract class AbstractTaskService implements TaskService {
 
     private final TaskRepository taskRepository;
     private final ProjectService projectService;
-
-    @Override
-    public void save(final String projectName, final String description) {
-        final var projectId = projectService.findByName(projectName).getId();
-        taskRepository.save(projectId, description);
-    }
 
     @Override
     public void check(final long taskId) {
@@ -32,12 +23,38 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public Optional<List<TaskDTO>> findTasksDueToday() {
-        return taskRepository.findTasksDueToday();
+    public Optional<TreeMap<LocalDate, TreeMap<String, List<TaskDTO>>>> findTasksDueToday() {
+        final var tasksDueToday = taskRepository.findTasksDueToday();
+
+        if (tasksDueToday.isEmpty()) {
+            return Optional.empty();
+        }
+
+        final var projectNamesById = projectService.findAll()
+                .orElse(List.of())
+                .stream()
+                .collect(Collectors.toMap(
+                        ProjectDTO::getId,
+                        ProjectDTO::getName
+                ));
+
+        final var groupedTasks = tasksDueToday.get().stream()
+                .collect(Collectors.groupingBy(
+                        TaskDTO::getDeadline,
+                        TreeMap::new,
+                        Collectors.groupingBy(
+                                task -> projectNamesById.get(task.getProjectId()),
+                                TreeMap::new,
+                                Collectors.toList()
+                        )
+                ));
+
+        return Optional.of(groupedTasks);
+
     }
 
     @Override
-    public Optional<List<TaskDTO>> findTasksGroupedByDeadline() {
+    public  Optional<TreeMap<LocalDate, TreeMap<String, List<TaskDTO>>>> findTasksGroupedByDeadline() {
         final var tasksGroupedByDeadline = taskRepository.findTasksGroupedByDeadline();
 
         if (tasksGroupedByDeadline.isEmpty()) {
@@ -62,12 +79,7 @@ public class TaskServiceImpl implements TaskService {
                                 Collectors.toList()
                         )
                 ));
-
-        final var sortedTaskDTOS = new ArrayList<TaskDTO>();
-        groupedTasks.forEach((deadline, projectTasks) ->
-                projectTasks.forEach((projectName, tasks) -> sortedTaskDTOS.addAll(tasks)));
-
-        return Optional.of(sortedTaskDTOS);
+        return Optional.of(groupedTasks);
     }
 
     @Override

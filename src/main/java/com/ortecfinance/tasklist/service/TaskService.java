@@ -5,6 +5,7 @@ import com.ortecfinance.tasklist.dto.TaskDTO;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeMap;
 
 public interface TaskService {
 
@@ -12,9 +13,10 @@ public interface TaskService {
 
     void check(long taskId);
 
-    Optional<List<TaskDTO>> findTasksDueToday();
+    Optional<TreeMap<LocalDate, TreeMap<String, List<TaskDTO>>>>
+    findTasksDueToday();
 
-    Optional<List<TaskDTO>> findTasksGroupedByDeadline();
+    Optional<TreeMap<LocalDate, TreeMap<String, List<TaskDTO>>>> findTasksGroupedByDeadline();
 
     void setDeadline(long taskId, LocalDate deadline);
 
