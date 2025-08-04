@@ -1,20 +1,15 @@
 package com.ortecfinance.tasklist;
 
-import org.springframework.boot.SpringApplication;
+import com.ortecfinance.tasklist.factory.TaskListFactory;
+import com.ortecfinance.tasklist.factory.TaskProcessor;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class TaskListApplication {
 
     public static void main(String[] args) {
-        if (args.length == 0) {
-            System.out.println("Starting console Application");
-            TaskList.startConsole();
-        }
-        else {
-            SpringApplication.run(TaskListApplication.class, args);
-            System.out.println("localhost:8080/tasks");
-        }
+        TaskProcessor processor = new TaskListFactory().getTaskProcessor(args);
+        processor.process();
     }
 
 }
