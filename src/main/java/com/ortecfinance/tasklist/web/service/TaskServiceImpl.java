@@ -4,8 +4,10 @@ import com.ortecfinance.tasklist.repository.TaskRepository;
 import com.ortecfinance.tasklist.service.AbstractTaskService;
 import com.ortecfinance.tasklist.service.ProjectService;
 import io.micrometer.common.util.StringUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class TaskServiceImpl extends AbstractTaskService {
 
@@ -21,22 +23,20 @@ public class TaskServiceImpl extends AbstractTaskService {
     @Override
     public void save(final String projectId, final String description) {
         if (StringUtils.isBlank(projectId) || StringUtils.isBlank(description)) {
-            System.out.println("Invalid input");
+            // Running short of time, in reality custom exceptions should be thrown with detailed message
+            log.error("Invalid input");
             return;
         }
         long projectIdLong = 0;
         try {
             projectIdLong = Long.parseLong(projectId);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid input");
+            log.error("Invalid input");
             return;
         }
-        System.out.println("project id: " + projectIdLong);
         projectService.findById(projectIdLong);
         final var taskDTO = taskRepository.save(projectIdLong, description);
-        System.out.println("saved " + taskDTO);
         projectService.update(projectIdLong, taskDTO);
-        System.out.println(projectService.findById(projectIdLong));
     }
 
 }
